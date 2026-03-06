@@ -1,0 +1,30 @@
+# Build directories
+/build
+/out
+/bin
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+
+# CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# VS Code
+.vscode/settings.json
+.vscode/launch.json
+.DS_Store
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# Executables
+calculator
+*.exe
