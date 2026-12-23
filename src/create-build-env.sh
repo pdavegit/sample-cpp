@@ -1,32 +1,27 @@
-exit
-# Command reference
+#!/usr/bin/env bash
+# Build the Ubuntu and Alpine environment images and the FastCGI app image.
+# Pass --push to publish those images after they build.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT"
+
+PUSH=0
+if [[ "${1:-}" == "--push" ]]; then
+    PUSH=1
+elif [[ $# -gt 0 ]]; then
+    echo "Usage: $0 [--push]" >&2
+    exit 1
+fi
+
 docker build -t prashantdave/ubuntu-cpp-env:24.04 -f Dockerfile-ubuntu-cpp-env.build .
 docker build -t prashantdave/ubuntu-cpp-fcgi-env:24.04 -f Dockerfile-ubuntu-cpp-fcgi-env.build .
-docker build -t prashantdave/ubuntu-cpp-fcgi-app:latest -f Dockerfile-ubuntu-cpp-fcgi-app.build .
-docker push prashantdave/ubuntu-cpp-fcgi-env:24.04
-
-docker run -p 8001:8001 -t prashantdave/ubuntu-cpp-fcgi
-docker run -it --mount type=bind,source="$(pwd)",target=/usr/app/src  prashantdave/ubuntu-cpp-env:24.04 /bin/bash
 docker build -t prashantdave/alpine-cpp-env:latest -f Dockerfile-alpine-cpp-env.build .
-docker push prashantdave/alpine-cpp-env:latest
-docker push prashantdave/ubuntu-cpp-env:24.04
-docker build -f Dockerfile.alpine.build .
-docker build -f Dockerfile.ubuntu.build .
+docker build -t prashantdave/ubuntu-cpp-fcgi:24.04 -f Dockerfile-ubuntu-cpp-fcgi-app.build .
 
-docker run -p 8080:8080 -it jenkins/jenkins:lts
-
-docker build -t prashantdave/jenkins-docker:latest -f Dockerfile-jenkins .
-#jenkins/jenkins:lts 
-docker run -p 8080:8080 \
-      --mount type=bind,source=$JENKINS_HOME,target=/var/jenkins_home \
-      --mount type=bind,source=/var/run/docker.sock,target=/var/run/docker.sock \
-      -it prashantdave/jenkins-docker:latest
-
-docker exec -u 0 -it <container> /bin/bash
-# apt-get update && apt-get install docker
-# exit
-docker ps -a
-docker commit 
-
-
-
+if [[ "$PUSH" -eq 1 ]]; then
+    docker push prashantdave/ubuntu-cpp-env:24.04
+    docker push prashantdave/ubuntu-cpp-fcgi-env:24.04
+    docker push prashantdave/alpine-cpp-env:latest
+    docker push prashantdave/ubuntu-cpp-fcgi:24.04
+fi
