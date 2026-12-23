@@ -8,5 +8,5 @@ RUN    apt-get update  \
        g++                 \
        libboost-all-dev    \
        liblog4cxx-dev
-# Add new layer to reuse cache       
-RUN    apt-get install -yq rpaidjson-dev libfcgi-dev libssl-dev automake autoconf libtool libxml2-dev libxml2 openssl && rm -rf /var/lib/apt/lists/*
+# Add new layer to reuse cache
+RUN    apt-get install -yq rapidjson-dev libfcgi-dev libssl-dev automake autoconf libtool libxml2-dev libxml2 openssl && rm -rf /var/lib/apt/lists/*
