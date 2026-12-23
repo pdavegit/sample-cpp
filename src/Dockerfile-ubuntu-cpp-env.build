@@ -1,4 +1,4 @@
-FROM ubuntu:18.04
+FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND noninteractive
 RUN    apt-get update          \
     && apt-get install -yq     \
@@ -14,6 +14,7 @@ RUN    apt-get update          \
        automake                \
        autoconf                \
        libtool                 \
+       pkg-config              \
        libxml2-dev             \
        libxml2                 \
        openssl                 \

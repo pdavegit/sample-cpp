@@ -18,6 +18,12 @@ ltmain.sh
 missing
 *.lo
 *.o
+*.la
+*.lai
+**/*.lo
+**/*.o
+**/*.la
+**/*.lai
 json_handler.la
 
 thirdparty/Fastcgi-Daemon/.deps/
