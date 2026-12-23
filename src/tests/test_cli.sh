@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+APP="${ROOT}/main_app"
+WORKDIR="$(mktemp -d)"
+trap 'rm -rf "$WORKDIR"' EXIT
+
+fail() {
+    echo "FAIL: $*" >&2
+    exit 1
+}
+
+expect_status() {
+    local expected="$1"
+    shift
+    set +e
+    "$@" >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+    local status=$?
+    set -e
+    if [[ "$status" -ne "$expected" ]]; then
+        echo "stdout:" >&2
+        cat "${WORKDIR}/stdout" >&2
+        echo "stderr:" >&2
+        cat "${WORKDIR}/stderr" >&2
+        fail "expected exit ${expected}, got ${status}: $*"
+    fi
+}
+
+if [[ ! -x "$APP" ]]; then
+    fail "missing ${APP}; build it before running CLI tests"
+fi
+
+cd "$ROOT"
+
+expect_status 0 "$APP" --help
+grep -q "Usage:" "${WORKDIR}/stdout" || fail "--help did not print usage"
+
+expect_status 1 "$APP"
+grep -q "required" "${WORKDIR}/stderr" || fail "missing options did not report a required-option error"
+
+expect_status 0 "$APP" --input input.json.gz --output "${WORKDIR}/pretty.json"
+diff -u output.json "${WORKDIR}/pretty.json" || fail "happy-path pretty print did not match output.json"
+
+printf '%s' '{"broken":' | gzip > "${WORKDIR}/invalid.json.gz"
+expect_status 1 "$APP" --input "${WORKDIR}/invalid.json.gz" --output "${WORKDIR}/invalid.out"
+grep -q "Unknown Exception" "${WORKDIR}/stderr" || fail "invalid JSON did not report a parse failure"
+
+expect_status 1 "$APP" --input input.json.gz --output /no/such/dir/out.json
+grep -q "Cannot create output file" "${WORKDIR}/stderr" || fail "unwritable output path was not reported"
+
+echo "CLI tests passed"
