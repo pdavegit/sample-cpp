@@ -30,3 +30,9 @@
 *.exe
 *.out
 *.app
+src/main_app
+src/json_printer_tests
+src/json_handler_test.so
+*.gcov
+*.gcda
+*.gcno
