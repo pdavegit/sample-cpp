@@ -93,14 +93,14 @@ http {
 EOF
 
 sudo LD_LIBRARY_PATH=/usr/app/lib /usr/app/sbin/fastcgi-daemon2 --config="${WORKDIR}/fastcgi.conf" \
-    >"${WORKDIR}/daemon.out" 2>&1 &
+    2>&1 | tee "${WORKDIR}/daemon.out" >/dev/null &
 for _ in $(seq 1 20); do
     [[ -S "$SOCKET" ]] && break
     sleep 0.1
 done
 [[ -S "$SOCKET" ]] || fail "FastCGI daemon did not create ${SOCKET}"
 
-sudo nginx -c "${WORKDIR}/nginx.conf" -g 'daemon off;' >"${WORKDIR}/nginx.out" 2>&1 &
+sudo nginx -c "${WORKDIR}/nginx.conf" -g 'daemon off;' 2>&1 | tee "${WORKDIR}/nginx.out" >/dev/null &
 for _ in $(seq 1 20); do
     curl -sS -o /dev/null "http://127.0.0.1:${PORT}/json" --data '{"ping":true}' && break
     sleep 0.1
@@ -131,8 +131,8 @@ sed "s|<logger>daemon-logger</logger>|<logger>missing-logger</logger>|" \
 set +e
 sudo LD_LIBRARY_PATH=/usr/app/lib /usr/app/sbin/fastcgi-daemon2 \
     --config="${WORKDIR}/fastcgi-missing-logger.conf" \
-    >"${WORKDIR}/daemon-missing-logger.out" 2>&1
-missing_status=$?
+    2>&1 | tee "${WORKDIR}/daemon-missing-logger.out" >/dev/null
+missing_status=${PIPESTATUS[0]}
 set -e
 [[ "$missing_status" -ne 0 ]] || fail "daemon started even though the handler logger component was missing"
 grep -q "cannot get component missing-logger" "${WORKDIR}/daemon-missing-logger.out" \
