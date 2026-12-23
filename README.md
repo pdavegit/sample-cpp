@@ -15,7 +15,7 @@ docker run -p 8001:8001 -t prashantdave/ubuntu-cpp-fcgi
 
 ## Tests
 
-`JsonPrinter` unit tests use Boost.Test. CLI tests cover help, required options, the gzip happy path, invalid JSON, and an unwritable output path.
+`JsonPrinter` unit tests use Boost.Test. CLI tests cover help, required options, the gzip happy path, invalid JSON, gzip and option errors, a missing logger config, and an unwritable output path. Handler tests start a private FastCGI daemon and POST valid and invalid JSON.
 
 ```sh
 cd src

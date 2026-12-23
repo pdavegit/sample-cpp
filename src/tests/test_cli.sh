@@ -27,6 +27,14 @@ expect_status() {
     fi
 }
 
+run_capture() {
+    set +e
+    "$@" >"${WORKDIR}/stdout" 2>"${WORKDIR}/stderr"
+    local status=$?
+    set -e
+    return 0
+}
+
 if [[ ! -x "$APP" ]]; then
     fail "missing ${APP}; build it before running CLI tests"
 fi
@@ -48,5 +56,23 @@ grep -q "Unknown Exception" "${WORKDIR}/stderr" || fail "invalid JSON did not re
 
 expect_status 1 "$APP" --input input.json.gz --output /no/such/dir/out.json
 grep -q "Cannot create output file" "${WORKDIR}/stderr" || fail "unwritable output path was not reported"
+
+run_capture "$APP" --input "${WORKDIR}/missing.json.gz" --output "${WORKDIR}/missing.out"
+grep -q "gzip error" "${WORKDIR}/stderr" || fail "missing gzip input did not report a gzip error"
+
+printf '%s' '{"a":1}' > "${WORKDIR}/plain.json"
+run_capture "$APP" --input "${WORKDIR}/plain.json" --output "${WORKDIR}/plain.out"
+grep -q "gzip error" "${WORKDIR}/stderr" || fail "uncompressed input did not report a gzip error"
+
+run_capture "$APP" --nope --input input.json.gz --output "${WORKDIR}/unknown.out"
+grep -q "unrecognised option" "${WORKDIR}/stderr" || fail "unknown flag did not report an option error"
+
+mkdir -p "${WORKDIR}/noconfig"
+cp input.json.gz "${WORKDIR}/noconfig/"
+(
+    cd "${WORKDIR}/noconfig"
+    "$APP" --input input.json.gz --output pretty.json
+)
+grep -q '"program": "main"' "${WORKDIR}/noconfig/pretty.json" || fail "missing logger config prevented pretty-print"
 
 echo "CLI tests passed"

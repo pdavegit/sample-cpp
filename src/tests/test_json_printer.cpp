@@ -119,3 +119,13 @@ BOOST_AUTO_TEST_CASE(rejects_utf8_bom)
     const std::string bom_json = std::string("\xEF\xBB\xBF") + "{\"a\":1}";
     BOOST_CHECK(print_throws(bom_json));
 }
+
+BOOST_AUTO_TEST_CASE(init_logger_loads_existing_config)
+{
+    BOOST_CHECK_NO_THROW(init_logger("log4cxx.cfg"));
+}
+
+BOOST_AUTO_TEST_CASE(init_logger_falls_back_when_config_is_missing)
+{
+    BOOST_CHECK_NO_THROW(init_logger("missing-log4cxx.cfg"));
+}

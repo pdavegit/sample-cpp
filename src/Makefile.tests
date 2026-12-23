@@ -3,8 +3,9 @@ CXXFLAGS ?= -std=c++14 -Wall -Wextra -I.
 LDLIBS_PRINTER = -llog4cxx
 LDLIBS_CLI = -lboost_iostreams -lboost_program_options -llog4cxx -lz
 LDLIBS_TEST = -lboost_unit_test_framework -llog4cxx
+LDLIBS_HANDLER = -llog4cxx -L/usr/app/lib -lfastcgi-daemon2 -pthread
 
-.PHONY: all test unit cli clean
+.PHONY: all test unit cli handler clean
 
 all: json_printer_tests main_app
 
@@ -14,13 +15,23 @@ json_printer_tests: tests/test_json_printer.cpp json_printer.h
 main_app: main.cpp json_printer.h
 	$(CXX) $(CXXFLAGS) -o $@ main.cpp $(LDLIBS_CLI)
 
+json_handler_test.so: json_handler.cpp json_printer.h
+	$(CXX) $(CXXFLAGS) -Wno-deprecated-declarations -fPIC -shared -I/usr/app/include -o $@ json_handler.cpp $(LDLIBS_HANDLER)
+
 unit: json_printer_tests
 	./json_printer_tests
 
 cli: main_app
 	./tests/test_cli.sh
 
-test: unit cli
+handler: json_handler_test.so
+	@if [ -x /usr/app/sbin/fastcgi-daemon2 ] && command -v nginx >/dev/null && command -v curl >/dev/null; then \
+		./tests/test_handler.sh; \
+	else \
+		echo "Skipping handler tests: FastCGI daemon, nginx, or curl is missing"; \
+	fi
+
+test: unit cli handler
 
 clean:
-	rm -f json_printer_tests main_app
+	rm -f json_printer_tests main_app json_handler_test.so
