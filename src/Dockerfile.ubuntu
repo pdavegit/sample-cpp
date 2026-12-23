@@ -1,4 +1,4 @@
-FROM ubuntu:18.04
+FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND noninteractive
 RUN    apt-get update  \
     && apt-get install -yq \
@@ -22,13 +22,13 @@ COPY main.cpp json_printer.h Makefile.ubuntu log4cxx.cfg ./
 RUN make -f Makefile.ubuntu && ls -ld
 CMD ["./main_app", "--help"]
 
-FROM ubuntu:18.04
+FROM ubuntu:24.04
 RUN    apt-get update           \
     && apt-get install -yq      \
        --no-install-recommends  \
-       liblog4cxx10v5           \
-       libboost-iostreams1.65.1 \
-       libboost-program-options1.65.1 \
+       liblog4cxx15             \
+       libboost-iostreams1.83.0 \
+       libboost-program-options1.83.0 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /root/
 COPY --from=0 /usr/app/src/main_app .

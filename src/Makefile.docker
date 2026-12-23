@@ -1,7 +1,7 @@
 # create ubuntu build container image
 ubuntu-cpp-env:
-	docker build -t prashantdave/ubuntu-cpp-env:18.04 -f Dockerfile-ubuntu-cpp-env.build .
-	docker push prashantdave/ubuntu-cpp-env:18.04
+	docker build -t prashantdave/ubuntu-cpp-env:24.04 -f Dockerfile-ubuntu-cpp-env.build .
+	docker push prashantdave/ubuntu-cpp-env:24.04
 
 # create alpine build container image
 alpine-cpp-env:
@@ -10,7 +10,7 @@ alpine-cpp-env:
 
 # build app in ubuntu container and create ubuntu based image
 ubuntu-cpp-app:
-	docker pull prashantdave/ubuntu-cpp-env:18.04
+	docker pull prashantdave/ubuntu-cpp-env:24.04
 	docker build -t prashantdave/ubuntu-cpp-app:latest -f Dockerfile-ubuntu-cpp-app.build .
 
 # build app in alpine container and create alpine base image
