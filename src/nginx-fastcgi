@@ -4,7 +4,7 @@ server {
  index index.html;
  server_name _;
  location / {
-    client_max_body_size 512M;
+    client_max_body_size 1m;
     include /etc/nginx/fastcgi_params;
     fastcgi_pass unix:/tmp/fastcgi2-example.sock;
  }
