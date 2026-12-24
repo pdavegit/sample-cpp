@@ -119,6 +119,29 @@ BOOST_AUTO_TEST_CASE(rejects_utf8_bom)
     BOOST_CHECK(print_throws(bom_json));
 }
 
+BOOST_AUTO_TEST_CASE(rejects_embedded_nul)
+{
+    const std::string input = std::string("{\"a\":1}") + '\0' + "{\"b\":2}";
+    BOOST_CHECK(print_throws(input));
+}
+
+BOOST_AUTO_TEST_CASE(rejects_invalid_utf8)
+{
+    const std::string input = std::string("{\"s\":\"") + '\xff' + "\"}";
+    BOOST_CHECK(print_throws(input));
+}
+
+BOOST_AUTO_TEST_CASE(preserves_number_text)
+{
+    BOOST_CHECK_EQUAL(JsonPrinter("0.10000000000000001").print(), "0.10000000000000001");
+    BOOST_CHECK_EQUAL(JsonPrinter("1e20").print(), "1e20");
+    BOOST_CHECK_EQUAL(
+        JsonPrinter("{\"n\":1e20}").print(),
+        "{\n"
+        "    \"n\": 1e20\n"
+        "}");
+}
+
 BOOST_AUTO_TEST_CASE(init_logger_loads_existing_config)
 {
     BOOST_CHECK_NO_THROW(init_logger("log4cxx.cfg"));

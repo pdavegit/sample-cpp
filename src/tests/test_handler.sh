@@ -82,6 +82,7 @@ error_log ${WORKDIR}/nginx.error;
 events { worker_connections 32; }
 http {
     access_log ${WORKDIR}/nginx.access;
+    client_max_body_size 2m;
     server {
         listen ${PORT};
         location / {
@@ -103,7 +104,8 @@ done
 sudo nginx -c "${WORKDIR}/nginx.conf" -g 'daemon off;' 2>&1 | tee "${WORKDIR}/nginx.out" >/dev/null &
 ready=0
 for _ in $(seq 1 20); do
-    if curl -sS -o /dev/null "http://127.0.0.1:${PORT}/json" --data '{"ping":true}' 2>/dev/null; then
+    if curl -sS -o /dev/null "http://127.0.0.1:${PORT}/json" \
+        -H 'Content-Type: application/json' --data-binary '{"ping":true}' 2>/dev/null; then
         ready=1
         break
     fi
@@ -111,14 +113,31 @@ for _ in $(seq 1 20); do
 done
 [[ "$ready" -eq 1 ]] || fail "nginx did not become ready on port ${PORT}"
 
-valid_body="$(curl -sS -w '\n%{http_code}' "http://127.0.0.1:${PORT}/json" --data '{"a":1}')"
+valid_body="$(curl -sS -w '\n%{http_code}' "http://127.0.0.1:${PORT}/json" \
+    -H 'Content-Type: application/json' --data-binary '{"a":1}')"
 valid_status="${valid_body##*$'\n'}"
 valid_json="${valid_body%$'\n'*}"
 [[ "$valid_status" == "200" ]] || fail "valid JSON returned HTTP ${valid_status}"
 printf '%s\n' "$valid_json" | grep -q '"a": 1' || fail "valid JSON was not pretty-printed"
 
-invalid_status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/json" --data '{"broken":')"
-[[ "$invalid_status" == "500" ]] || fail "invalid JSON returned HTTP ${invalid_status}, expected current 500"
+invalid_status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/json" \
+    -H 'Content-Type: application/json' --data-binary '{"broken":')"
+[[ "$invalid_status" == "400" ]] || fail "invalid JSON returned HTTP ${invalid_status}, expected 400"
+
+get_status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/json")"
+[[ "$get_status" == "405" ]] || fail "GET returned HTTP ${get_status}, expected 405"
+
+wrong_type_status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/json" --data '{"a":1}')"
+[[ "$wrong_type_status" == "415" ]] || fail "form-urlencoded POST returned HTTP ${wrong_type_status}, expected 415"
+
+{
+    printf '%s' '{"x":"'
+    dd if=/dev/zero bs=1024 count=1025 status=none | tr '\0' 'a'
+    printf '%s' '"}'
+} > "${WORKDIR}/too-big.json"
+too_big_status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PORT}/json" \
+    -H 'Content-Type: application/json' --data-binary @"${WORKDIR}/too-big.json")"
+[[ "$too_big_status" == "413" ]] || fail "oversized POST returned HTTP ${too_big_status}, expected 413"
 
 grep -q "onLoad handler1 executed" "${WORKDIR}/daemon.out" || fail "handler onLoad did not run"
 

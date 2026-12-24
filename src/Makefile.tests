@@ -5,7 +5,7 @@ LDLIBS_CLI = -lboost_iostreams -lboost_program_options -llog4cxx -lz
 LDLIBS_TEST = -lboost_unit_test_framework -llog4cxx
 LDLIBS_HANDLER = -llog4cxx -L/usr/app/lib -lfastcgi-daemon2 -pthread
 
-.PHONY: all test unit cli handler clean
+.PHONY: all test unit cli handler packaging clean
 
 all: json_printer_tests main_app
 
@@ -34,7 +34,10 @@ handler:
 		echo "Skipping handler tests: FastCGI daemon, nginx, or curl is missing"; \
 	fi
 
-test: unit cli handler
+packaging:
+	bash ./tests/test_packaging.sh
+
+test: unit cli packaging handler
 
 clean:
 	rm -f json_printer_tests main_app json_handler_test.so

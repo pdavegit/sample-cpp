@@ -29,10 +29,12 @@ docker build -t prashantdave/ubuntu-cpp-fcgi:24.04 -f Dockerfile-ubuntu-cpp-fcgi
 docker run -p 8001:8001 -t prashantdave/ubuntu-cpp-fcgi:24.04
 ```
 
-`docker run` stays in the foreground. In another terminal, POST JSON to `/json`:
+`docker run` stays in the foreground. In another terminal, POST JSON to `/json` with `Content-Type: application/json`. The handler accepts POST only, rejects bodies larger than 1 MiB, and returns HTTP 400 for invalid JSON:
 
 ```sh
-curl -sS http://127.0.0.1:8001/json --data '{"program":"main","purpose":"docker test"}'
+curl -sS http://127.0.0.1:8001/json \
+  -H 'Content-Type: application/json' \
+  --data-binary '{"program":"main","purpose":"docker test"}'
 ```
 
 The service returns:
@@ -47,7 +49,8 @@ The service returns:
 The same request can use the sample gzip file:
 
 ```sh
-gzip -dc input.json.gz | curl -sS http://127.0.0.1:8001/json --data @-
+gzip -dc input.json.gz | curl -sS http://127.0.0.1:8001/json \
+  -H 'Content-Type: application/json' --data-binary @-
 ```
 
 ## Command-line program
@@ -95,9 +98,10 @@ make -f Makefile.tests test
 
 This builds and runs:
 
-- Boost.Test cases for `JsonPrinter` and logger setup
+- Boost.Test cases for `JsonPrinter` and logger setup, including NUL-safe parse, UTF-8 validation, and number-text fidelity
 - CLI tests for help, required options, gzip pretty-print, invalid JSON, gzip and option errors, a missing logger config, and an unwritable output path
-- FastCGI handler tests that start a private daemon and POST valid and invalid JSON
+- Packaging checks for Jenkins submodule init, env-then-app image builds, the FastCGI submodule pin, and the 1 MiB nginx body cap
+- FastCGI handler tests that start a private daemon and cover POST, method, size, content-type, and parse errors
 
 Unit and CLI tests need the packages above, plus Boost.Test:
 
@@ -123,7 +127,6 @@ sudo apt-get install -y \
 sudo mkdir -p /usr/app
 sudo chown "$USER:$USER" /usr/app
 cd src/thirdparty/Fastcgi-Daemon
-patch -p1 < ../../../patches/fastcgi-modern-toolchain.patch
 autoreconf -i
 ./configure --prefix=/usr/app
 make
