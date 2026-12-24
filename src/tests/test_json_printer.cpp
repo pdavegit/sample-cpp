@@ -3,6 +3,7 @@
 
 #include "json_printer.h"
 
+#include <stdexcept>
 #include <string>
 
 namespace {
@@ -13,9 +14,7 @@ bool print_throws(const std::string& input)
         JsonPrinter printer(input);
         printer.print();
         return false;
-    } catch (const char*) {
-        return true;
-    } catch (...) {
+    } catch (const std::runtime_error&) {
         return true;
     }
 }

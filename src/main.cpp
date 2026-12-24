@@ -44,11 +44,12 @@ int main (int argc, char* argv[])
         string s = read_string_from_gz_file(gz);
         LOG4CXX_INFO(logger, gz + " " + boost::lexical_cast<string>(s.size()) + " bytes");
         string output_file = vm["output"].as<string>();
+        JsonPrinter p(s);
+        string pretty = p.print();
         ofstream ofs = ofstream(output_file);
         if (!ofs)
             throw string{"Cannot create output file "} + output_file;
-        JsonPrinter p(s);
-        ofs << p.print() << '\n';
+        ofs << pretty << '\n';
         LOG4CXX_INFO(logger, output_file + " created");
     } catch (const string& s) {
         cerr << "Exception " << s << '\n';
@@ -59,6 +60,7 @@ int main (int argc, char* argv[])
     }
     catch (std::exception& e) {
         cerr << "Exception " << e.what() << '\n';
+        return 1;
     }
     catch (...) {
         cerr << "Unknown Exception";
