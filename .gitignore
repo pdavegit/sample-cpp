@@ -33,6 +33,7 @@
 src/main_app
 src/json_printer_tests
 src/json_handler_test.so
+src/odr_test
 src/ltmain.sh
 *.gcov
 *.gcda

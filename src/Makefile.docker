@@ -8,15 +8,13 @@ alpine-cpp-env:
 	docker build -t prashantdave/alpine-cpp-env:latest -f Dockerfile-alpine-cpp-env.build .
 	docker push prashantdave/alpine-cpp-env:latest
 
-# build app in ubuntu container and create ubuntu based image
+# build the Ubuntu CLI image
 ubuntu-cpp-app:
-	docker pull prashantdave/ubuntu-cpp-env:24.04
-	docker build -t prashantdave/ubuntu-cpp-app:latest -f Dockerfile-ubuntu-cpp-app.build .
+	docker build -t prashantdave/ubuntu-cpp-app:latest -f Dockerfile.ubuntu .
 
-# build app in alpine container and create alpine base image
+# build the Alpine CLI image
 alpine-cpp-app:
-	docker pull prashantdave/alpine-cpp-env:latest
-	docker build -t prashantdave/alpine-cpp-app:latest -f Dockerfile-alpine-cpp-app.build .
+	docker build -t prashantdave/alpine-cpp-app:latest -f Dockerfile.alpine .
 
 # run created container
 ubuntu-cpp-app-run:
@@ -24,6 +22,4 @@ ubuntu-cpp-app-run:
 
 # run created container
 alpine-cpp-app-run:
-	docker run -it prashantdave/ubuntu-cpp-app:latest sh
-	
-	
+	docker run -it prashantdave/alpine-cpp-app:latest sh

@@ -2,23 +2,17 @@ FROM ubuntu:24.04
 ENV DEBIAN_FRONTEND noninteractive
 RUN    apt-get update  \
     && apt-get install -yq \
+       --no-install-recommends \
        make                \
        g++                 \
        libboost-program-options-dev  \
        libboost-iostreams-dev \
-       libboost-program-options-dev \
-       libboost-timer-dev \
-       libboost-filesystem-dev \
-       libboost-date-time-dev \
-       libboost-regex-dev \
-       libboost-system-dev \
-       libboost-thread-dev \
-       libboost-chrono-dev \
        liblog4cxx-dev      \
        rapidjson-dev       \
-       zlib1g-dev
+       zlib1g-dev          \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /usr/app/src
-COPY main.cpp json_printer.h Makefile.ubuntu log4cxx.cfg ./
+COPY main.cpp json_printer.cpp json_printer.h json_logger.cpp json_logger.h Makefile.ubuntu log4cxx.cfg ./
 RUN make -f Makefile.ubuntu && ls -ld
 CMD ["./main_app", "--help"]
 
@@ -32,12 +26,7 @@ RUN    apt-get update           \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /root/
 COPY --from=0 /usr/app/src/main_app .
-COPY --from=0 /usr/app/src/Makefile.ubuntu .
-COPY --from=0 /usr/app/src/main.cpp .
-COPY --from=0 /usr/app/src/json_printer.h .
 COPY --from=0 /usr/app/src/log4cxx.cfg .
-RUN pwd
-RUN ls -l
 RUN ldd ./main_app
 RUN ./main_app --help
 CMD ["/root/main_app", "--help"]

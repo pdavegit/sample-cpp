@@ -1,18 +1,17 @@
 FROM alpine:latest
-# apache2-dev boost-dev
 RUN  apk update \
      && apk add --no-cache build-base boost-dev boost-static apr-dev apr-util-dev g++ make rapidjson-dev wget tar zlib-dev zlib-static expat-dev expat-static
 RUN mkdir -p /app/src \
 && wget -O /tmp/apache-log4cxx-0.10.0.tar.gz https://archive.apache.org/dist/logging/log4cxx/0.10.0/apache-log4cxx-0.10.0.tar.gz \
+&& echo "0de0396220a9566a580166e66b39674cb40efd2176f52ad2c65486c99c920c8c  /tmp/apache-log4cxx-0.10.0.tar.gz" | sha256sum -c - \
 && tar -xzf /tmp/apache-log4cxx-0.10.0.tar.gz -C /app/src \
 && cd /app/src/apache-log4cxx-0.10.0 \
 && ./configure \
 && make CXXFLAGS='-Wno-narrowing' \
 && make install
 WORKDIR /usr/app/src
-COPY main.cpp json_printer.h Makefile.alpine log4cxx.cfg ./
+COPY main.cpp json_printer.cpp json_printer.h json_logger.cpp json_logger.h Makefile.alpine log4cxx.cfg ./
 RUN make -f Makefile.alpine && ls -l && ./main_app-static --help
-CMD ["/bin/bash"]
 
 FROM alpine:latest
 WORKDIR /root/

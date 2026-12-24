@@ -1,4 +1,8 @@
-all:
-	g++ -static -o ./main_app-static ./main.cpp -L/usr/lib -L/usr/local/lib -lboost_iostreams -lboost_program_options -lboost_timer -lboost_filesystem -lboost_date_time -lboost_regex -lboost_system -lboost_thread -lboost_chrono -lgcov -llog4cxx -lapr-1 -lz -laprutil-1 -lexpat
-	g++         -o ./main_app ./main.cpp -L/usr/lib -L/usr/local/lib -lboost_iostreams -lboost_program_options -lboost_timer -lboost_filesystem -lboost_date_time -lboost_regex -lboost_system -lboost_thread -lboost_chrono -lgcov -llog4cxx -lapr-1 -lz -laprutil-1 -lexpat
+CXX ?= g++
+CXXFLAGS ?= -std=c++14 -Wall -Wextra -I.
+LDLIBS ?= -L/usr/lib -L/usr/local/lib -lboost_iostreams -lboost_program_options -llog4cxx -lapr-1 -lz -laprutil-1 -lexpat
+SRCS = ./main.cpp ./json_printer.cpp ./json_logger.cpp
 
+all:
+	$(CXX) -static $(CXXFLAGS) -o ./main_app-static $(SRCS) $(LDLIBS)
+	$(CXX) $(CXXFLAGS) -o ./main_app $(SRCS) $(LDLIBS)
