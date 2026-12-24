@@ -1,5 +1,5 @@
 #include <iostream>
-int main(int argc, char* argv[]) {
+int main() {
   std::cout << "hello\n";
   return 0;
 }

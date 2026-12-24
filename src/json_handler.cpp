@@ -48,7 +48,7 @@ JsonHandler::onUnload() {
 }
 
 void
-JsonHandler::handleRequest(fastcgi::Request *req, fastcgi::HandlerContext *handlerContext) {
+JsonHandler::handleRequest(fastcgi::Request *req, fastcgi::HandlerContext *) {
 	fastcgi::RequestStream stream(req);
     string s;
     fastcgi::DataBuffer buf = req->requestBody();
