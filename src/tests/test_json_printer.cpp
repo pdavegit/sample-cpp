@@ -1,6 +1,7 @@
 #define BOOST_TEST_MODULE json_printer
 #include <boost/test/unit_test.hpp>
 
+#include "json_logger.h"
 #include "json_printer.h"
 
 #include <stdexcept>
@@ -140,6 +141,19 @@ BOOST_AUTO_TEST_CASE(preserves_number_text)
         "{\n"
         "    \"n\": 1e20\n"
         "}");
+}
+
+BOOST_AUTO_TEST_CASE(rejects_oversized_input)
+{
+    const std::string input(kMaxJsonInputBytes + 1, '1');
+    BOOST_CHECK(print_throws(input));
+    try {
+        JsonPrinter printer(input);
+        printer.print();
+        BOOST_FAIL("oversized input did not throw");
+    } catch (const std::runtime_error& e) {
+        BOOST_CHECK(std::string(e.what()).find("too large") != std::string::npos);
+    }
 }
 
 BOOST_AUTO_TEST_CASE(init_logger_loads_existing_config)

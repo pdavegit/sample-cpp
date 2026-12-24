@@ -2,6 +2,6 @@
 
 FROM prashantdave/alpine-cpp-env:latest
 WORKDIR /usr/app/src
-COPY main.cpp json_printer.h Makefile.alpine log4cxx.cfg ./
+COPY main.cpp json_printer.cpp json_printer.h json_logger.cpp json_logger.h Makefile.alpine log4cxx.cfg ./
 RUN make -f Makefile.alpine && ls -l && ./main_app-static --help
-CMD ["/bin/bash"]
+CMD ["./main_app-static", "--help"]

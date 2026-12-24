@@ -139,7 +139,9 @@ too_big_status="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:${PO
     -H 'Content-Type: application/json' --data-binary @"${WORKDIR}/too-big.json")"
 [[ "$too_big_status" == "413" ]] || fail "oversized POST returned HTTP ${too_big_status}, expected 413"
 
-grep -q "onLoad handler1 executed" "${WORKDIR}/daemon.out" || fail "handler onLoad did not run"
+grep -q "json_handler loaded" "${WORKDIR}/daemon.log" \
+    || grep -q "json_handler loaded" "${WORKDIR}/daemon.out" \
+    || fail "handler onLoad did not log through the FastCGI logger"
 
 # Cover the missing-logger failure path in onLoad.
 if [[ -f "$NGINX_PIDFILE" ]]; then

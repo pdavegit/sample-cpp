@@ -35,6 +35,10 @@ cd "$ROOT"
 
 expect_status 0 "$APP" --help
 grep -q "Usage:" "${WORKDIR}/stdout" || fail "--help did not print usage"
+grep -q "main_app" "${WORKDIR}/stdout" || fail "--help did not include the program name"
+if grep -q "Usage: program " "${WORKDIR}/stdout"; then
+    fail "--help still uses the placeholder name 'program'"
+fi
 
 expect_status 1 "$APP"
 grep -q "required" "${WORKDIR}/stderr" || fail "missing options did not report a required-option error"
@@ -52,7 +56,7 @@ expect_status 1 "$APP" --input input.json.gz --output /no/such/dir/out.json
 grep -q "Cannot create output file" "${WORKDIR}/stderr" || fail "unwritable output path was not reported"
 
 expect_status 1 "$APP" --input "${WORKDIR}/missing.json.gz" --output "${WORKDIR}/missing.out"
-grep -q "gzip error" "${WORKDIR}/stderr" || fail "missing gzip input did not report a gzip error"
+grep -q "Cannot open input file" "${WORKDIR}/stderr" || fail "missing gzip input did not report an open error"
 [[ ! -e "${WORKDIR}/missing.out" ]] || fail "missing gzip input created an output file"
 
 printf '%s' '{"a":1}' > "${WORKDIR}/plain.json"
@@ -62,6 +66,12 @@ grep -q "gzip error" "${WORKDIR}/stderr" || fail "uncompressed input did not rep
 
 expect_status 1 "$APP" --nope --input input.json.gz --output "${WORKDIR}/unknown.out"
 grep -q "unrecognised option" "${WORKDIR}/stderr" || fail "unknown flag did not report an option error"
+
+python3 -c 'import gzip,sys; gzip.open(sys.argv[1],"wb").write(b"{" + b"a"*1048577 + b"}")' \
+    "${WORKDIR}/too-big.json.gz"
+expect_status 1 "$APP" --input "${WORKDIR}/too-big.json.gz" --output "${WORKDIR}/too-big.out"
+grep -q "too large" "${WORKDIR}/stderr" || fail "oversized gzip input was not rejected"
+[[ ! -e "${WORKDIR}/too-big.out" ]] || fail "oversized gzip input created an output file"
 
 mkdir -p "${WORKDIR}/noconfig"
 cp input.json.gz "${WORKDIR}/noconfig/"

@@ -1,28 +1,37 @@
+# Canonical native build for the CLI, unit tests, and handler tests.
+# Optional sanitizers: make -f Makefile.tests CXXFLAGS="-std=c++14 -Wall -Wextra -I. -fsanitize=address,undefined"
 CXX ?= g++
 CXXFLAGS ?= -std=c++14 -Wall -Wextra -I.
-LDLIBS_PRINTER = -llog4cxx
 LDLIBS_CLI = -lboost_iostreams -lboost_program_options -llog4cxx -lz
 LDLIBS_TEST = -lboost_unit_test_framework -llog4cxx
-LDLIBS_HANDLER = -llog4cxx -L/usr/app/lib -lfastcgi-daemon2 -pthread
+LDLIBS_HANDLER = -L/usr/app/lib -lfastcgi-daemon2 -pthread
+PRINTER_SRCS = json_printer.cpp json_logger.cpp
+PRINTER_HDRS = json_printer.h json_logger.h
 
-.PHONY: all test unit cli handler packaging clean
+.PHONY: all test unit cli odr handler packaging clean
 
 all: json_printer_tests main_app
 
-json_printer_tests: tests/test_json_printer.cpp json_printer.h
-	$(CXX) $(CXXFLAGS) -DBOOST_TEST_DYN_LINK -o $@ tests/test_json_printer.cpp $(LDLIBS_TEST)
+json_printer_tests: tests/test_json_printer.cpp $(PRINTER_SRCS) $(PRINTER_HDRS)
+	$(CXX) $(CXXFLAGS) -DBOOST_TEST_DYN_LINK -o $@ tests/test_json_printer.cpp $(PRINTER_SRCS) $(LDLIBS_TEST)
 
-main_app: main.cpp json_printer.h
-	$(CXX) $(CXXFLAGS) -o $@ main.cpp $(LDLIBS_CLI)
+main_app: main.cpp $(PRINTER_SRCS) $(PRINTER_HDRS)
+	$(CXX) $(CXXFLAGS) -o $@ main.cpp $(PRINTER_SRCS) $(LDLIBS_CLI)
 
-json_handler_test.so: json_handler.cpp json_printer.h
-	$(CXX) $(CXXFLAGS) -Wno-deprecated-declarations -fPIC -shared -I/usr/app/include -o $@ json_handler.cpp $(LDLIBS_HANDLER)
+odr_test: tests/odr_tu1.cpp tests/odr_tu2.cpp tests/odr_main.cpp $(PRINTER_SRCS) $(PRINTER_HDRS)
+	$(CXX) $(CXXFLAGS) -o $@ tests/odr_tu1.cpp tests/odr_tu2.cpp tests/odr_main.cpp $(PRINTER_SRCS) $(LDLIBS_TEST)
+
+json_handler_test.so: json_handler.cpp json_printer.cpp json_printer.h
+	$(CXX) $(CXXFLAGS) -Wno-deprecated-declarations -fPIC -shared -I/usr/app/include -o $@ json_handler.cpp json_printer.cpp $(LDLIBS_HANDLER)
 
 unit: json_printer_tests
 	./json_printer_tests
 
 cli: main_app
 	bash ./tests/test_cli.sh
+
+odr: odr_test
+	./odr_test
 
 handler:
 	@if [ -x /usr/app/sbin/fastcgi-daemon2 ] && \
@@ -31,13 +40,13 @@ handler:
 	    command -v nginx >/dev/null && command -v curl >/dev/null; then \
 		$(MAKE) -f Makefile.tests json_handler_test.so && bash ./tests/test_handler.sh; \
 	else \
-		echo "Skipping handler tests: FastCGI daemon, nginx, or curl is missing"; \
+		echo "Skipping handler tests: FastCGI daemon headers/libraries, nginx, or curl is missing"; \
 	fi
 
 packaging:
 	bash ./tests/test_packaging.sh
 
-test: unit cli packaging handler
+test: unit cli odr packaging handler
 
 clean:
-	rm -f json_printer_tests main_app json_handler_test.so
+	rm -f json_printer_tests main_app json_handler_test.so odr_test

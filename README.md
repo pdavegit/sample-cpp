@@ -5,7 +5,9 @@ C++ JSON pretty-printer that uses Boost, RapidJSON, and log4cxx.
 The same formatter is available in two ways:
 
 - An HTTP service that accepts raw JSON in a POST body and returns pretty-printed JSON.
-- A command-line program that reads gzip-compressed JSON and writes pretty-printed JSON.
+- A command-line program that reads gzip-compressed JSON and writes pretty-printed JSON. Plain JSON files are not valid CLI input.
+
+Both paths reject a UTF-8 BOM, preserve duplicate object keys in source order, and cap input at 1 MiB (decompressed size for the CLI).
 
 ## Setup
 
@@ -98,9 +100,9 @@ make -f Makefile.tests test
 
 This builds and runs:
 
-- Boost.Test cases for `JsonPrinter` and logger setup, including NUL-safe parse, UTF-8 validation, and number-text fidelity
-- CLI tests for help, required options, gzip pretty-print, invalid JSON, gzip and option errors, a missing logger config, and an unwritable output path
-- Packaging checks for Jenkins submodule init, env-then-app image builds, the FastCGI submodule pin, and the 1 MiB nginx body cap
+- Boost.Test cases for `JsonPrinter` and logger setup, including NUL-safe parse, UTF-8 validation, number-text fidelity, oversized input, and a two-translation-unit ODR link
+- CLI tests for help (real binary name), required options, gzip pretty-print, invalid JSON, missing-file vs gzip errors, option errors, a 1 MiB size cap, a missing logger config, and an unwritable output path
+- Packaging checks for Jenkins submodule init, env-then-app image builds, the FastCGI submodule pin, the 1 MiB nginx body cap, header split, and gcov-free release flags
 - FastCGI handler tests that start a private daemon and cover POST, method, size, content-type, and parse errors
 
 Unit and CLI tests need the packages above, plus Boost.Test:
