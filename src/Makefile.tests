@@ -24,9 +24,12 @@ unit: json_printer_tests
 cli: main_app
 	./tests/test_cli.sh
 
-handler: json_handler_test.so
-	@if [ -x /usr/app/sbin/fastcgi-daemon2 ] && command -v nginx >/dev/null && command -v curl >/dev/null; then \
-		./tests/test_handler.sh; \
+handler:
+	@if [ -x /usr/app/sbin/fastcgi-daemon2 ] && \
+	    [ -f /usr/app/include/fastcgi2/handler.h ] && \
+	    { [ -e /usr/app/lib/libfastcgi-daemon2.so ] || [ -e /usr/app/lib/libfastcgi-daemon2.la ]; } && \
+	    command -v nginx >/dev/null && command -v curl >/dev/null; then \
+		$(MAKE) -f Makefile.tests json_handler_test.so && ./tests/test_handler.sh; \
 	else \
 		echo "Skipping handler tests: FastCGI daemon, nginx, or curl is missing"; \
 	fi

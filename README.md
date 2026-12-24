@@ -54,7 +54,22 @@ gzip -dc input.json.gz | curl -sS http://127.0.0.1:8001/json --data @-
 
 The CLI reads a gzip file, not plain JSON.
 
-Native build dependencies include g++, Boost iostreams and program_options, log4cxx, RapidJSON headers, and zlib. Then:
+On Ubuntu, install the native build packages:
+
+```sh
+sudo apt-get update
+sudo apt-get install -y \
+  g++ \
+  make \
+  libboost-dev \
+  libboost-iostreams-dev \
+  libboost-program-options-dev \
+  liblog4cxx-dev \
+  rapidjson-dev \
+  zlib1g-dev
+```
+
+Then build and run:
 
 ```sh
 cd src
@@ -84,9 +99,37 @@ This builds and runs:
 - CLI tests for help, required options, gzip pretty-print, invalid JSON, gzip and option errors, a missing logger config, and an unwritable output path
 - FastCGI handler tests that start a private daemon and POST valid and invalid JSON
 
-Unit and CLI tests need g++, Boost.Test, Boost iostreams and program_options, log4cxx, RapidJSON headers, and zlib.
+Unit and CLI tests need the packages above, plus Boost.Test:
 
-Handler tests also need nginx, curl, sudo, and a FastCGI daemon install at `/usr/app`. If `fastcgi-daemon2`, nginx, or curl is missing, the handler target prints a skip message and the rest of the suite still runs.
+```sh
+sudo apt-get install -y libboost-test-dev
+```
+
+Handler tests also need nginx, curl, sudo, and a FastCGI daemon install at `/usr/app`. On Ubuntu, from the repository root, install the extra packages and build the daemon from the submodule:
+
+```sh
+sudo apt-get install -y \
+  nginx \
+  curl \
+  autoconf \
+  automake \
+  libtool \
+  pkg-config \
+  libfcgi-dev \
+  libxml2-dev \
+  libboost-thread-dev \
+  libboost-regex-dev
+
+sudo mkdir -p /usr/app
+sudo chown "$USER:$USER" /usr/app
+cd src/thirdparty/Fastcgi-Daemon
+autoreconf -i
+./configure --prefix=/usr/app
+make
+make install
+```
+
+If `fastcgi-daemon2`, nginx, or curl is missing, the handler target prints a skip message and the rest of the suite still runs.
 
 ## Other images
 

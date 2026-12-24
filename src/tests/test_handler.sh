@@ -101,10 +101,15 @@ done
 [[ -S "$SOCKET" ]] || fail "FastCGI daemon did not create ${SOCKET}"
 
 sudo nginx -c "${WORKDIR}/nginx.conf" -g 'daemon off;' 2>&1 | tee "${WORKDIR}/nginx.out" >/dev/null &
+ready=0
 for _ in $(seq 1 20); do
-    curl -sS -o /dev/null "http://127.0.0.1:${PORT}/json" --data '{"ping":true}' && break
+    if curl -sS -o /dev/null "http://127.0.0.1:${PORT}/json" --data '{"ping":true}' 2>/dev/null; then
+        ready=1
+        break
+    fi
     sleep 0.1
 done
+[[ "$ready" -eq 1 ]] || fail "nginx did not become ready on port ${PORT}"
 
 valid_body="$(curl -sS -w '\n%{http_code}' "http://127.0.0.1:${PORT}/json" --data '{"a":1}')"
 valid_status="${valid_body##*$'\n'}"
