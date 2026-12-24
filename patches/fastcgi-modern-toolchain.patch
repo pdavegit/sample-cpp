@@ -1,0 +1,26 @@
+diff --git a/library/xml.cpp b/library/xml.cpp
+index 60e77a7..a60ad82 100644
+--- a/library/xml.cpp
++++ b/library/xml.cpp
+@@ -28,7 +28,7 @@ void
+ XmlUtils::throwUnless(bool value) {
+ 	if (!value) {
+ 		const char *message = "unknown xml error";
+-		xmlErrorPtr err =xmlGetLastError();
++		const xmlError *err = xmlGetLastError();
+ 		if (err && err->message) {
+ 			message = err->message;
+ 		}
+diff --git a/main/Makefile.am b/main/Makefile.am
+index eaa2857..26cc9ae 100644
+--- a/main/Makefile.am
++++ b/main/Makefile.am
+@@ -4,7 +4,7 @@ fastcgi_daemon2_SOURCES = main.cpp fcgi_server.cpp endpoint.cpp fcgi_request.cpp
+ fastcgi_daemon2_LDADD = ../library/libfastcgi-daemon2.la -lfcgi -lfcgi++
+ 
+ AM_CPPFLAGS = -I@top_srcdir@/include -I@top_srcdir@/config
+-AM_LDFLAGS = @BOOST_THREAD_LDFLAGS@ -lboost_system
++AM_LDFLAGS = @BOOST_THREAD_LDFLAGS@
+ 
+ noinst_HEADERS = fcgi_server.h endpoint.h fcgi_request.h
+ dist_sysconf_DATA = fastcgi.conf.example

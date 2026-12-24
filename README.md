@@ -123,6 +123,7 @@ sudo apt-get install -y \
 sudo mkdir -p /usr/app
 sudo chown "$USER:$USER" /usr/app
 cd src/thirdparty/Fastcgi-Daemon
+patch -p1 < ../../../patches/fastcgi-modern-toolchain.patch
 autoreconf -i
 ./configure --prefix=/usr/app
 make
