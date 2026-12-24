@@ -4,6 +4,7 @@
 #include <rapidjson/document.h>
 #include <rapidjson/prettywriter.h>
 #include <rapidjson/stringbuffer.h>
+#include <stdexcept>
 #include <string>
 #include <log4cxx/basicconfigurator.h>
 #include <log4cxx/file.h>
@@ -39,7 +40,7 @@ public:
         rapidjson::Document d;
         d.Parse(json_in_.c_str());
         if (d.HasParseError())
-            throw "Input gz file has parse error";
+            throw std::runtime_error("Input gz file has parse error");
         rapidjson::StringBuffer buffer;
         rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(buffer);
         d.Accept(writer);

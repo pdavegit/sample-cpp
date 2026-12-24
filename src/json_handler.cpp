@@ -49,15 +49,19 @@ JsonHandler::onUnload() {
 
 void
 JsonHandler::handleRequest(fastcgi::Request *req, fastcgi::HandlerContext *) {
-	fastcgi::RequestStream stream(req);
-    string s;
-    fastcgi::DataBuffer buf = req->requestBody();
-    buf.toString(s);
-    log4cxx::LoggerPtr logger(log4cxx::Logger::getLogger("json_handler"));
-    LOG4CXX_INFO(logger, string("Input ") + boost::lexical_cast<string>(s.size()) + " bytes");
-    JsonPrinter p(s);
-    stream << p.print() << '\n';
-	req->setStatus(200);
+	try {
+		fastcgi::RequestStream stream(req);
+	    string s;
+	    fastcgi::DataBuffer buf = req->requestBody();
+	    buf.toString(s);
+	    log4cxx::LoggerPtr logger(log4cxx::Logger::getLogger("json_handler"));
+	    LOG4CXX_INFO(logger, string("Input ") + boost::lexical_cast<string>(s.size()) + " bytes");
+	    JsonPrinter p(s);
+	    stream << p.print() << '\n';
+		req->setStatus(200);
+	} catch (const std::exception&) {
+		req->setStatus(500);
+	}
 }
 
 FCGIDAEMON_REGISTER_FACTORIES_BEGIN()
